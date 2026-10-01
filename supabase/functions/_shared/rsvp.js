@@ -35,11 +35,12 @@ export function rsvpDisplayName(record) {
 
 export function hostRsvpMessage(record) {
   const name = rsvpDisplayName(record);
-  if (record.attending) {
-    const partySize = Number.isInteger(record.party_size) ? record.party_size : Number(record.party_size) || 1;
-    return `RSVP: ${name} - yes, ${partySize} attending.`;
-  }
-  return `RSVP: ${name} - cannot attend.`;
+  const partySize = Number.isInteger(record.party_size) ? record.party_size : Number(record.party_size) || 1;
+  const summary = record.attending
+    ? `RSVP: ${name} - yes, ${partySize} attending.`
+    : `RSVP: ${name} - cannot attend.`;
+  const note = typeof record.message === "string" ? record.message.trim() : "";
+  return note ? `${summary}\n\nMessage for hosts:\n${note}` : summary;
 }
 
 export function normalizePhoneToE164(value) {

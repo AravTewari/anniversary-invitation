@@ -29,6 +29,7 @@ create table public.rsvps (
 
   created_at timestamptz not null default now(),
   responded_at timestamptz,
+  first_opened_at timestamptz,
   updated_at timestamptz not null default now(),
 
   constraint personalized_invite_has_label check (
@@ -318,6 +319,29 @@ grant execute on function public.submit_rsvp(
   text, text, boolean, boolean, text
 ) to anon;
 
+-- A private invitation token authorizes only a first-open timestamp.
+create or replace function public.mark_invite_opened(p_token text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_token is null
+     or p_token !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  then
+    return;
+  end if;
+  update public.rsvps
+  set first_opened_at = now()
+  where invite_token = p_token::uuid
+    and source = 'personalized'
+    and first_opened_at is null;
+end;
+$$;
+revoke all on function public.mark_invite_opened(text) from public, anon, authenticated;
+grant execute on function public.mark_invite_opened(text) to anon;
+
 create view public.organizer_rsvp_status
 with (security_invoker = true)
 as
@@ -330,7 +354,8 @@ select
   response_email,
   response_phone,
   case
-    when responded_at is null then 'Pending'
+    when responded_at is null and first_opened_at is null then 'Not opened'
+    when responded_at is null then 'Opened — awaiting RSVP'
     when attending then 'Attending'
     else 'Declined'
   end as rsvp_status,
@@ -340,7 +365,8 @@ select
   email_opt_in,
   sms_opt_in,
   responded_at,
-  updated_at
+  updated_at,
+  first_opened_at
 from public.rsvps
 order by coalesce(family_label, response_name);
 

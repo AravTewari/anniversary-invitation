@@ -49,7 +49,7 @@ Both files contain private information. Keep them outside Git and share them onl
 
 ## Organizer view
 
-Use the Supabase Table Editor or the `organizer_rsvp_status` view. The view shows expected families, pending responses, attendance, party size, contact details, notes, and campaign consent.
+Use the Supabase Table Editor or the `organizer_rsvp_status` view. Status is `Not opened`, `Opened — awaiting RSVP`, `Attending`, or `Declined`. `first_opened_at` records the first envelope tap on a personal link; page loads and SMS link previews do not mark it opened. Repeat opens do not change the timestamp. Opens do not send host alerts or write an RSVP to Google Sheets. The view also shows attendance, party size, contact details, notes, and campaign consent.
 
 Do not build or publish an organizer page. Supabase is the private admin surface for this one event.
 

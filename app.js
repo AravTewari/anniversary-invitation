@@ -178,6 +178,7 @@
     const key = cleanText(rsvp.publishableKey);
     const lookupFunction = cleanText(rsvp.lookupFunction, "get_invite");
     const submitFunction = cleanText(rsvp.submitFunction, "submit_rsvp");
+    const openFunction = cleanText(rsvp.openFunction, "mark_invite_opened");
 
     try {
       const parsed = new URL(url);
@@ -187,7 +188,8 @@
         !parsed.hostname.endsWith(".supabase.co") ||
         key.length < 20 ||
         !validFunctionNames.test(lookupFunction) ||
-        !validFunctionNames.test(submitFunction)
+        !validFunctionNames.test(submitFunction) ||
+        !validFunctionNames.test(openFunction)
       ) {
         return null;
       }
@@ -195,7 +197,7 @@
       return null;
     }
 
-    return { url, key, lookupFunction, submitFunction };
+    return { url, key, lookupFunction, submitFunction, openFunction };
   }
 
   async function callRsvpFunction(api, functionName, payload) {
@@ -228,6 +230,13 @@
     } finally {
       window.clearTimeout(timer);
     }
+  }
+
+  function markInviteOpened(api, token) {
+    if (!api || !token) return;
+
+    // Do not delay the gate animation or surface telemetry failures to guests.
+    callRsvpFunction(api, api.openFunction, { p_token: inviteTokenForRpc(token) }).catch(() => {});
   }
 
   function applyConfig() {
@@ -665,7 +674,11 @@
   applyPhoto();
   renderTimeline();
   const backgroundMusic = setupBackgroundMusic();
-  setupInvitationGate(backgroundMusic.start);
+  const rsvpApi = getRsvpApiConfig();
+  setupInvitationGate(() => {
+    markInviteOpened(rsvpApi, capturedInvite.token);
+    backgroundMusic.start();
+  });
   setupHeader();
   applyExternalLinks();
   setupRevealAnimations();

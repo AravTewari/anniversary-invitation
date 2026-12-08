@@ -15,7 +15,7 @@ window.INVITATION_CONFIG = Object.freeze({
   eventStart: "2026-12-20T17:30:00-08:00",
   venueName: "Royale Sakoon, Fremont",
   venueAddress: "5200 Mowry Ave Suite K, Fremont, CA 94538",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=5200%20Mowry%20Ave%20Suite%20K%2C%20Fremont%2C%20CA%2094538",
+  mapsUrl: "https://www.google.com/maps/place/Royale+Sakoon/@37.533613,-121.9991759,20.78z/data=!4m15!1m8!3m7!1s0x808fbf5c23055555:0xea2374478487d6bf!2s5200+Mowry+Ave+Suite+K,+Fremont,+CA+94538!3b1!8m2!3d37.533511!4d-121.9988916!16s%2Fg%2F11z06rzh13!3m5!1s0x808fbfebdb7fe979:0xffd361e0d3f39f63!8m2!3d37.5335162!4d-121.999071!16s%2Fg%2F11n46g9yvb",
   calendarUrl: "",
   cityLabel: "Fremont, California",
   dressCodeWomen: "Cocktail sarees or lehengas.",
